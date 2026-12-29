@@ -3,6 +3,13 @@ const formatCurrency = (amount) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    const EMAILJS_PUBLIC_KEY = "m_NKeIGwXLCnmlfIn";
+    const EMAILJS_SERVICE_ID = "service_30bjeij";
+    const EMAILJS_TEMPLATE_ID = "template_by6uner";
+    if (typeof emailjs !== 'undefined') {
+        emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    }
+
     const cart = JSON.parse(localStorage.getItem('tifostore_cart') || '[]');
     const form = document.getElementById('checkout-form');
     const previewContainer = document.getElementById('checkout-items-preview');
@@ -107,6 +114,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const dbResult = await saveOrderToDB(orderPayload);
 
+            // إرسال إيميل تلقائي للعميل بحالة "قيد المراجعة" إذا كتب إيميله
+            if (dbResult.success && email && typeof emailjs !== 'undefined') {
+                try {
+                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                        to_email: email,
+                        customer_name: name,
+                        order_id: orderNum,
+                        status_text: 'تم استلام طلبك وهو قيد المراجعة الآن ⏳',
+                        total_price: formatCurrency(total)
+                    });
+                } catch (err) {
+                    console.warn('EmailJS order confirmation error:', err);
+                }
+            }
+
             const FORMSPREE_URL = "https://formspree.io/f/myeyvrkz";
             const emailData = {
                 "رقم الطلب": orderNum,
@@ -150,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const emailNote = customerEmail ? `
                     <p style="font-size: 13px; color: var(--text-muted); margin-top: 15px; background: var(--bg-soft); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border);">
                         <i class="fa-solid fa-envelope" style="margin-left: 6px;"></i>
-                        تم تسجيل بريدك الإلكتروني (<strong>${customerEmail}</strong>) لاستلام تحديثات الشحن. يرجى مراجعة مجلد الرسائل المزعجة (<strong>Spam</strong>) في حال لم تجد الرسالة في الوارد.
+                        تم إرسال تأكيد الطلب إلى بريدك الإلكتروني (<strong>${customerEmail}</strong>). يرجى مراجعة مجلد الرسائل المزعجة (<strong>Spam</strong>) في حال لم تجد الرسالة في الوارد.
                     </p>
                 ` : '';
 
