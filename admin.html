@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | TIFO STORE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-container { max-width: 1200px; margin: 40px auto; padding: 0 5%; }
+        .login-box { max-width: 420px; margin: 80px auto; background: #fff; padding: 35px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
+        .admin-tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 24px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; color: var(--text-muted); }
+        .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+        .admin-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; overflow-x: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+        .admin-table th, .admin-table td { padding: 14px; text-align: right; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .admin-table th { background: var(--bg-soft); color: var(--text); font-weight: 700; }
+        .status-select { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); font-family: inherit; font-weight: 700; }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+        .badge-success { background: #e6f4ea; color: var(--success); }
+        .badge-danger { background: #fce8e6; color: var(--danger); }
+        .action-btn { padding: 6px 12px; border-radius: 6px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; margin-left: 5px; }
+        .btn-sm-edit { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+        .btn-sm-delete { background: #fce8e6; color: var(--danger); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 25px; }
+        .stat-box { background: #fff; border: 1px solid var(--border); padding: 20px; border-radius: var(--radius); }
+        .stat-box h4 { color: var(--text-muted); font-size: 14px; margin-bottom: 8px; }
+        .stat-box strong { font-size: 26px; color: var(--text); }
+    </style>
+</head>
+<body class="bg-light">
+
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">TIFO<span>STORE</span> <small style="font-size: 13px; color: var(--text-muted);">Admin</small></a>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <a href="shop.html" class="btn btn-ghost" style="padding: 8px 16px; font-size: 13px;">عرض المتجر</a>
+                <button id="logout-btn" class="btn btn-primary hidden" style="padding: 8px 16px; font-size: 13px;">تسجيل الخروج</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-section" class="login-box">
+        <h2 class="text-center" style="margin-bottom: 10px;">تسجيل دخول الإدارة</h2>
+        <p class="text-center text-muted" style="font-size: 14px; margin-bottom: 25px;">أدخل بيانات حساب الأدمن للتحكم في المتجر</p>
+        <form id="login-form">
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="admin-email" class="form-control" required placeholder="admin@tifostore.com">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="admin-password" class="form-control" required placeholder="••••••••">
+            </div>
+            <p id="login-error" class="text-danger hidden" style="font-size: 13px; margin-bottom: 12px;"></p>
+            <button type="submit" class="btn btn-primary btn-full" id="login-submit">دخول</button>
+        </form>
+    </div>
+
+    <!-- لوحة التحكم -->
+    <main id="dashboard-section" class="admin-container hidden">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h4>إجمالي الطلبات</h4>
+                <strong id="stat-orders">0</strong>
+            </div>
+            <div class="stat-box">
+                <h4>عدد المنتجات</h4>
+                <strong id="stat-products">0</strong>
+            </div>
+            <div class="stat-box">
+                <h4>إجمالي المبيعات</h4>
+                <strong id="stat-sales">0 ج.م</strong>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="orders"><i class="fa-solid fa-bag-shopping"></i> الطلبات</button>
+            <button class="tab-btn" data-tab="products"><i class="fa-solid fa-shirt"></i> المنتجات</button>
+            <button class="tab-btn" data-tab="add-product"><i class="fa-solid fa-plus"></i> إضافة منتج جديد</button>
+        </div>
+
+        <!-- تبويب الطلبات -->
+        <section id="tab-orders" class="admin-card">
+            <div class="admin-header">
+                <h3>الطلبات الواردة</h3>
+                <button class="btn btn-ghost" style="padding: 8px 16px; font-size: 13px;" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>العميل</th>
+                        <th>الهاتف</th>
+                        <th>العنوان</th>
+                        <th>المنتجات</th>
+                        <th>الإجمالي</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-tbody">
+                    <tr><td colspan="7" class="text-center">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- تبويب المنتجات -->
+        <section id="tab-products" class="admin-card hidden">
+            <div class="admin-header">
+                <h3>إدارة المنتجات</h3>
+                <button class="btn btn-ghost" style="padding: 8px 16px; font-size: 13px;" onclick="loadProducts()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>الصورة</th>
+                        <th>الاسم</th>
+                        <th>القسم</th>
+                        <th>السعر</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="products-tbody">
+                    <tr><td colspan="6" class="text-center">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- تبويب إضافة منتج -->
+        <section id="tab-add-product" class="admin-card hidden">
+            <h3 style="margin-bottom: 20px;">إضافة منتج جديد للمتجر</h3>
+            <form id="add-product-form" style="max-width: 600px;">
+                <div class="form-group">
+                    <label>اسم المنتج <span class="required">*</span></label>
+                    <input type="text" id="p-name" class="form-control" required placeholder="مثال: تيشيرت برشلونة الأساسي">
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>القسم <span class="required">*</span></label>
+                        <select id="p-category" class="form-control" required>
+                            <option value="jerseys">تيشيرتات أندية</option>
+                            <option value="shoes">أحذية رياضية</option>
+                            <option value="training">ملابس تمرين</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>السعر (ج.م) <span class="required">*</span></label>
+                        <input type="number" id="p-price" class="form-control" required min="1" placeholder="350">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>اسم أو رابط الصورة <span class="required">*</span></label>
+                    <input type="text" id="p-image" class="form-control" required placeholder="مثال: jpg10.jpg أو https://...">
+                </div>
+                <div class="form-group">
+                    <label>المقاسات المتاحة</label>
+                    <input type="text" id="p-sizes" class="form-control" value="S,M,L,XL,2XL">
+                </div>
+                <button type="submit" class="btn btn-primary" id="add-product-btn">إضافة المنتج الآن <i class="fa-solid fa-check"></i></button>
+            </form>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script>
+        const formatMoney = (n) => new Intl.NumberFormat('ar-EG').format(n || 0) + ' ج.م';
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // التحقق من حالة تسجيل الدخول
+        async function checkAuth() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                loginSection.classList.add('hidden');
+                dashboardSection.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+                loadOrders();
+                loadProducts();
+            } else {
+                loginSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        // تسجيل الدخول
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value.trim();
+            const password = document.getElementById('admin-password').value;
+            const errorEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-submit');
+
+            btn.disabled = true;
+            btn.textContent = 'جاري الدخول...';
+            errorEl.classList.add('hidden');
+
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            btn.disabled = false;
+            btn.textContent = 'دخول';
+
+            if (error) {
+                errorEl.textContent = 'بيانات الدخول غير صحيحة.';
+                errorEl.classList.remove('hidden');
+            } else {
+                checkAuth();
+            }
+        });
+
+        // تسجيل الخروج
+        logoutBtn.addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            checkAuth();
+        });
+
+        // التبديل بين التبويبات
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const target = btn.dataset.tab;
+                document.getElementById('tab-orders').classList.toggle('hidden', target !== 'orders');
+                document.getElementById('tab-products').classList.toggle('hidden', target !== 'products');
+                document.getElementById('tab-add-product').classList.toggle('hidden', target !== 'add-product');
+            });
+        });
+
+        // جلب الطلبات
+        async function loadOrders() {
+            const tbody = document.getElementById('orders-tbody');
+            const { data, error } = await supabaseClient
+                .from('orders')
+                .select('*')
+                .order('id', { ascending: false });
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-danger text-center">حدث خطأ في تحميل الطلبات</td></tr>`;
+                return;
+            }
+
+            document.getElementById('stat-orders').textContent = data.length;
+            const totalSales = data.reduce((s, o) => s + Number(o.total_price || 0), 0);
+            document.getElementById('stat-sales').textContent = formatMoney(totalSales);
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">لا توجد طلبات حتى الآن</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(o => {
+                const itemsText = Array.isArray(o.items)
+                    ? o.items.map(i => `${i.name} (${i.size} × ${i.qty})`).join('<br>')
+                    : '-';
+                return `
+                    <tr>
+                        <td><strong>#${o.id}</strong></td>
+                        <td>${o.customer_name || '-'}</td>
+                        <td>${o.phone || '-'}</td>
+                        <td>${o.governorate || ''} - ${o.address || ''}</td>
+                        <td style="font-size:12px;">${itemsText}</td>
+                        <td><strong>${formatMoney(o.total_price)}</strong></td>
+                        <td>
+                            <select class="status-select" onchange="updateOrderStatus(${o.id}, this.value)">
+                                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>قيد المراجعة</option>
+                                <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>تم الشحن</option>
+                                <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>تم التسليم</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // تحديث حالة الطلب
+        async function updateOrderStatus(id, status) {
+            const { error } = await supabaseClient.from('orders').update({ status }).eq('id', id);
+            if (error) alert('تعذر تحديث الحالة');
+        }
+
+        // جلب المنتجات
+        async function loadProducts() {
+            const tbody = document.getElementById('products-tbody');
+            const { data, error } = await supabaseClient
+                .from('products')
+                .select('*')
+                .order('id', { ascending: false });
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-danger text-center">حدث خطأ في تحميل المنتجات</td></tr>`;
+                return;
+            }
+
+            document.getElementById('stat-products').textContent = data.length;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">لا توجد منتجات</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(p => `
+                <tr>
+                    <td><img src="${p.image_url}" style="width:45px; height:45px; object-fit:cover; border-radius:6px;"></td>
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.category}</td>
+                    <td>${formatMoney(p.price)}</td>
+                    <td>
+                        <span class="badge ${p.in_stock ? 'badge-success' : 'badge-danger'}">
+                            ${p.in_stock ? 'متوفر' : 'غير متوفر'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn btn-sm-edit" onclick="toggleStock(${p.id}, ${!p.in_stock})">
+                            ${p.in_stock ? 'إخفاء' : 'تفعيل'}
+                        </button>
+                        <button class="action-btn btn-sm-edit" onclick="editPrice(${p.id}, ${p.price})">السعر</button>
+                        <button class="action-btn btn-sm-delete" onclick="deleteProduct(${p.id})">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // إضافة منتج جديد
+        document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('add-product-btn');
+            btn.disabled = true;
+
+            const payload = {
+                name: document.getElementById('p-name').value.trim(),
+                category: document.getElementById('p-category').value,
+                price: Number(document.getElementById('p-price').value),
+                image_url: document.getElementById('p-image').value.trim(),
+                sizes: document.getElementById('p-sizes').value.trim() || 'S,M,L,XL,2XL',
+                in_stock: true
+            };
+
+            const { error } = await supabaseClient.from('products').insert([payload]);
+            btn.disabled = false;
+
+            if (error) {
+                alert('خطأ في إضافة المنتج: ' + error.message);
+            } else {
+                alert('تمت إضافة المنتج بنجاح!');
+                e.target.reset();
+                loadProducts();
+            }
+        });
+
+        // تفعيل أو إخفاء المنتج
+        async function toggleStock(id, newStatus) {
+            await supabaseClient.from('products').update({ in_stock: newStatus }).eq('id', id);
+            loadProducts();
+        }
+
+        // تعديل السعر
+        async function editPrice(id, currentPrice) {
+            const newPrice = prompt('أدخل السعر الجديد (ج.م):', currentPrice);
+            if (!newPrice || isNaN(newPrice)) return;
+            await supabaseClient.from('products').update({ price: Number(newPrice) }).eq('id', id);
+            loadProducts();
+        }
+
+        // حذف منتج
+        async function deleteProduct(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+            await supabaseClient.from('products').delete().eq('id', id);
+            loadProducts();
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتجر الرياضي | TIFO STORE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">TIFO<span>STORE</span></a>
+            <nav class="nav-links">
+                <a href="index.html">الرئيسية</a>
+                <a href="shop.html" class="active">المتجر</a>
+                <a href="cart.html" class="cart-link">
+                    <i class="fa-solid fa-cart-shopping"></i> السلة 
+                    <span class="cart-badge" id="cart-count">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-header container text-center">
+            <h1>كل المنتجات</h1>
+            <p>اختر من أحدث التشكيلات الرياضية</p>
+        </section>
+
+        <section class="shop-section container">
+            <div class="shop-layout">
+                <aside class="shop-sidebar">
+                    <div class="filter-widget">
+                        <h3><i class="fa-solid fa-filter"></i> تصفية المنتجات</h3>
+                        <div class="filter-group">
+                            <h4>الأقسام</h4>
+                            <ul class="filter-list">
+                                <li><label><input type="radio" name="category" value="all" checked> الكل</label></li>
+                                <li><label><input type="radio" name="category" value="jerseys"> تيشيرتات أندية</label></li>
+                                <li><label><input type="radio" name="category" value="shoes"> أحذية رياضية</label></li>
+                                <li><label><input type="radio" name="category" value="training"> ملابس تمرين</label></li>
+                            </ul>
+                        </div>
+                        <div class="filter-group">
+                            <h4>ترتيب حسب</h4>
+                            <select id="sort-products" class="custom-select">
+                                <option value="default">وصل حديثاً</option>
+                                <option value="price-low">السعر: من الأقل للأعلى</option>
+                                <option value="price-high">السعر: من الأعلى للأقل</option>
+                            </select>
+                        </div>
+                    </div>
+                </aside>
+                <div class="shop-content">
+                    <div class="shop-top-bar">عرض <span id="products-count-label"></span> منتجات</div>
+                    <div class="products-grid" id="products-grid"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-bottom">
+            <p class="copyright">© 2026 TIFO STORE. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <script defer src="js/main.js"></script>
+</body>
+</html>
