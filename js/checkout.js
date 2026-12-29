@@ -83,7 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const phone = document.getElementById('phone').value.trim();
             const cityText = citySelect.options[citySelect.selectedIndex].text;
             const address = document.getElementById('address').value.trim();
-            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
             const total = updateTotals();
             const orderNum = 'TF-' + Math.floor(100000 + Math.random() * 900000);
 
@@ -98,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 phone: phone,
                 governorate: cityText,
                 address: address,
-                payment_method: paymentMethod,
+                payment_method: 'cod',
                 items: cart,
                 total_price: total,
                 status: 'pending'
@@ -114,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 "رقم الهاتف": phone,
                 "المحافظة": cityText,
                 "العنوان بالتفصيل": address,
-                "طريقة الدفع": paymentMethod === 'instapay' ? 'إنستاباي' : paymentMethod === 'vodafone' ? 'فودافون كاش' : 'الدفع عند الاستلام',
+                "طريقة الدفع": "الدفع عند الاستلام",
                 "الإجمالي المطلوب": formatCurrency(total),
                 "تفاصيل المنتجات": cart.map(item => `${item.name} (مقاس: ${item.size} - كمية: ${item.qty})`).join(' | ')
             };
@@ -130,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (dbResult.success) {
-                showSuccessMessage(name, orderNum, total, paymentMethod);
+                showSuccessMessage(name, orderNum, total);
             } else {
                 alert("حدث خطأ أثناء تسجيل الطلب، يرجى المحاولة مرة أخرى.");
                 submitBtn.innerHTML = originalBtnText;
@@ -138,39 +137,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.style.opacity = '1';
             }
 
-            function showSuccessMessage(customerName, orderId, finalTotal, paymentType) {
-                let paymentInstructions = '';
-                const paymentNumber = "01022530725";
-                const instapayAccount = "kareemamro171gmail.co@instapay";
-
-                if (paymentType === 'instapay') {
-                    paymentInstructions = `
-                        <div class="payment-box" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px dashed var(--border); margin: 20px 0;">
-                            <p style="margin-bottom: 10px;">يرجى تحويل مبلغ <strong>${formatCurrency(finalTotal)}</strong> إلى حساب إنستاباي التالي:</p>
-                            <div style="background: #fff; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 15px; border: 1px solid var(--border);">
-                                <strong style="font-size: 20px; color: #1e7d4d; letter-spacing: 1px;">${instapayAccount}</strong>
-                            </div>
-                            <p style="font-size: 14px; color: var(--text-muted);"><i class="fa-brands fa-whatsapp text-success"></i> أرسل لقطة شاشة للتحويل مع رقم الطلب على واتساب: <strong>${paymentNumber}</strong></p>
-                        </div>
-                    `;
-                } else if (paymentType === 'vodafone') {
-                    paymentInstructions = `
-                        <div class="payment-box" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px dashed var(--border); margin: 20px 0;">
-                            <p style="margin-bottom: 10px;">يرجى تحويل مبلغ <strong>${formatCurrency(finalTotal)}</strong> إلى محفظة فودافون كاش:</p>
-                            <div style="background: #fff; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 15px; border: 1px solid var(--border);">
-                                <strong style="font-size: 24px; color: #e60000; letter-spacing: 2px;">${paymentNumber}</strong>
-                            </div>
-                            <p style="font-size: 14px; color: var(--text-muted);"><i class="fa-brands fa-whatsapp text-success"></i> أرسل لقطة شاشة للتحويل مع رقم الطلب على واتساب بنفس الرقم.</p>
-                        </div>
-                    `;
-                } else {
-                    paymentInstructions = `
-                        <div class="payment-box" style="background: #f0f9f4; padding: 20px; border-radius: 8px; border: 1px dashed var(--success); margin: 20px 0;">
-                            <p style="margin-bottom: 10px;"><i class="fa-solid fa-truck text-success"></i> سيتم الدفع نقداً للمندوب عند الاستلام.</p>
-                            <p>المبلغ المطلوب تحضيره: <strong style="font-size: 18px;">${formatCurrency(finalTotal)}</strong></p>
-                        </div>
-                    `;
-                }
+            function showSuccessMessage(customerName, orderId, finalTotal) {
+                const paymentInstructions = `
+                    <div class="payment-box" style="background: #f0f9f4; padding: 20px; border-radius: 8px; border: 1px dashed var(--success); margin: 20px 0;">
+                        <p style="margin-bottom: 10px;"><i class="fa-solid fa-truck text-success"></i> سيتم الدفع نقداً للمندوب عند الاستلام.</p>
+                        <p>المبلغ المطلوب تحضيره: <strong style="font-size: 18px;">${formatCurrency(finalTotal)}</strong></p>
+                    </div>
+                `;
 
                 const formWrapper = document.querySelector('.checkout-form-wrapper');
                 formWrapper.innerHTML = `
