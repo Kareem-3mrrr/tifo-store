@@ -81,6 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const name = document.getElementById('name').value.trim();
             const phone = document.getElementById('phone').value.trim();
+            const emailInput = document.getElementById('email');
+            const email = emailInput ? emailInput.value.trim() : '';
             const cityText = citySelect.options[citySelect.selectedIndex].text;
             const address = document.getElementById('address').value.trim();
             const total = updateTotals();
@@ -94,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const orderPayload = {
                 customer_name: name,
                 phone: phone,
+                customer_email: email || null,
                 governorate: cityText,
                 address: address,
                 payment_method: 'cod',
@@ -109,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 "رقم الطلب": orderNum,
                 "اسم العميل": name,
                 "رقم الهاتف": phone,
+                "البريد الإلكتروني": email || "غير مضاف",
                 "المحافظة": cityText,
                 "العنوان بالتفصيل": address,
                 "طريقة الدفع": "الدفع عند الاستلام",
