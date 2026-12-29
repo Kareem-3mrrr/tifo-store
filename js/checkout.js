@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (dbResult.success) {
-                showSuccessMessage(name, orderNum, total);
+                showSuccessMessage(name, orderNum, total, email);
             } else {
                 alert("حدث خطأ أثناء تسجيل الطلب، يرجى المحاولة مرة أخرى.");
                 submitBtn.innerHTML = originalBtnText;
@@ -139,13 +139,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 submitBtn.style.opacity = '1';
             }
 
-            function showSuccessMessage(customerName, orderId, finalTotal) {
+            function showSuccessMessage(customerName, orderId, finalTotal, customerEmail) {
                 const paymentInstructions = `
                     <div class="payment-box" style="background: #f0f9f4; padding: 20px; border-radius: 8px; border: 1px dashed var(--success); margin: 20px 0;">
                         <p style="margin-bottom: 10px;"><i class="fa-solid fa-truck text-success"></i> سيتم الدفع نقداً للمندوب عند الاستلام.</p>
                         <p>المبلغ المطلوب تحضيره: <strong style="font-size: 18px;">${formatCurrency(finalTotal)}</strong></p>
                     </div>
                 `;
+
+                const emailNote = customerEmail ? `
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 15px; background: var(--bg-soft); padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border);">
+                        <i class="fa-solid fa-envelope" style="margin-left: 6px;"></i>
+                        تم تسجيل بريدك الإلكتروني (<strong>${customerEmail}</strong>) لاستلام تحديثات الشحن. يرجى مراجعة مجلد الرسائل المزعجة (<strong>Spam</strong>) في حال لم تجد الرسالة في الوارد.
+                    </p>
+                ` : '';
 
                 const formWrapper = document.querySelector('.checkout-form-wrapper');
                 formWrapper.innerHTML = `
@@ -160,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h4 style="margin-bottom: 12px; font-size: 18px;">تفاصيل التوصيل:</h4>
                         <p style="color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;"><i class="fa-solid fa-location-dot" style="margin-right: 8px;"></i>${cityText} - ${address}</p>
                         ${paymentInstructions}
+                        ${emailNote}
                         <div style="margin-top: 35px; text-align: center;">
                             <a href="index.html" class="btn btn-primary btn-lg" style="width: 100%; max-width: 300px;">العودة للرئيسية</a>
                         </div>

@@ -108,10 +108,11 @@
                         <th>المنتجات</th>
                         <th>الإجمالي</th>
                         <th>الحالة</th>
+                        <th>حذف</th>
                     </tr>
                 </thead>
                 <tbody id="orders-tbody">
-                    <tr><td colspan="8" class="text-center">جاري التحميل...</td></tr>
+                    <tr><td colspan="9" class="text-center">جاري التحميل...</td></tr>
                 </tbody>
             </table>
         </section>
@@ -251,7 +252,7 @@
                 .order('id', { ascending: false });
 
             if (error) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-danger text-center">حدث خطأ في تحميل الطلبات</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="text-danger text-center">حدث خطأ في تحميل الطلبات</td></tr>`;
                 return;
             }
 
@@ -260,7 +261,7 @@
             document.getElementById('stat-sales').textContent = formatMoney(totalSales);
 
             if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted">لا توجد طلبات حتى الآن</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted">لا توجد طلبات حتى الآن</td></tr>`;
                 return;
             }
 
@@ -286,6 +287,11 @@
                                 <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>تم الشحن</option>
                                 <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>تم التسليم</option>
                             </select>
+                        </td>
+                        <td>
+                            <button class="action-btn btn-sm-delete" onclick="deleteOrder(${o.id})" title="حذف الطلب">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -341,6 +347,22 @@
                     }
                 }
             }
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm(`هل أنت متأكد من حذف الطلب رقم #${id} نهائياً؟`)) return;
+
+            const { error } = await supabaseClient
+                .from('orders')
+                .delete()
+                .eq('id', id);
+
+            if (error) {
+                alert('تعذر حذف الطلب: ' + error.message);
+                return;
+            }
+
+            loadOrders();
         }
 
         async function loadProducts() {
