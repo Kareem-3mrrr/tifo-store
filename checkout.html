@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إتمام الطلب | TIFO STORE</title>
+    <link rel="icon" type="image/jpeg" href="logo.png.jpeg">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
@@ -11,7 +12,10 @@
 <body>
     <header class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo">TIFO<span>STORE</span></a>
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 10px;">
+                <img src="logo.png.jpeg" alt="TIFO STORE" class="logo-img" style="height: 40px; width: auto; object-fit: contain;">
+                TIFO<span>STORE</span>
+            </a>
             <nav class="nav-links">
                 <a href="index.html">الرئيسية</a>
                 <a href="shop.html">المتجر</a>
@@ -23,77 +27,94 @@
         </div>
     </header>
 
-    <main class="page-main bg-light">
+    <main class="page-main">
         <section class="page-header container text-center">
             <h1>إتمام الطلب</h1>
+            <p>أدخل بيانات التوصيل لتأكيد طلبك</p>
         </section>
 
         <section class="checkout-section container">
             <div class="checkout-layout">
                 <div class="checkout-form-wrapper">
-                    <form id="checkout-form" class="checkout-form">
-                        <div class="form-section">
-                            <h3><i class="fa-solid fa-location-dot"></i> بيانات الشحن</h3>
-                            <div class="form-grid">
-                                <div class="form-group">
-                                    <label>الاسم الكامل <span class="required">*</span></label>
-                                    <input type="text" id="name" class="form-control" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>رقم الهاتف <span class="required">*</span></label>
-                                    <input type="tel" id="phone" class="form-control" required pattern="01[0-2,5][0-9]{8}">
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label>المحافظة <span class="required">*</span></label>
-                                <select id="city" class="form-control" required>
-                                    <option value="" disabled selected>اختر المحافظة...</option>
-                                    <option value="cairo">القاهرة</option>
-                                    <option value="giza">الجيزة</option>
-                                    <option value="alexandria">الإسكندرية</option>
-                                    <option value="qalyubia">القليوبية</option>
-                                    <option value="other">محافظة أخرى</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>العنوان التفصيلي <span class="required">*</span></label>
-                                <input type="text" id="address" class="form-control" required>
-                            </div>
+                    <form id="checkout-form">
+                        <h3 style="margin-bottom: 20px;">بيانات العميل والتوصيل</h3>
+
+                        <div class="form-group">
+                            <label for="name">الاسم بالكامل <span class="required">*</span></label>
+                            <input type="text" id="name" class="form-control" required placeholder="مثال: أحمد محمد">
                         </div>
 
-                        <div class="form-section">
-                            <h3><i class="fa-solid fa-wallet"></i> طريقة الدفع</h3>
-                            <div class="payment-options">
-                                <label class="payment-option">
-                                    <input type="radio" name="payment" value="cod" checked>
-                                    <span class="payment-title">
-                                        <i class="fa-solid fa-truck text-success"></i> الدفع عند الاستلام (نقداً للمندوب)
-                                    </span>
-                                </label>
-                            </div>
+                        <div class="form-group">
+                            <label for="phone">رقم الهاتف <span class="required">*</span></label>
+                            <input type="tel" id="phone" class="form-control" required placeholder="01XXXXXXXXX">
                         </div>
-                        <button type="submit" class="btn btn-primary btn-full btn-lg mt-3" id="submit-order">تأكيد الطلب <i class="fa-solid fa-check"></i></button>
+
+                        <div class="form-group">
+                            <label for="city">المحافظة <span class="required">*</span></label>
+                            <select id="city" class="form-control" required>
+                                <option value="">اختر المحافظة</option>
+                                <option value="cairo">القاهرة</option>
+                                <option value="giza">الجيزة</option>
+                                <option value="alexandria">الإسكندرية</option>
+                                <option value="qalyubia">القليوبية</option>
+                                <option value="other">محافظة أخرى</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address">العنوان بالتفصيل <span class="required">*</span></label>
+                            <textarea id="address" class="form-control" rows="3" required placeholder="اسم الشارع، رقم العمارة، الشقة، وأقرب علامة مميزة"></textarea>
+                        </div>
+
+                        <h3 style="margin: 25px 0 15px;">طريقة الدفع</h3>
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="cod" checked>
+                                <span class="payment-title">
+                                    <i class="fa-solid fa-truck text-success"></i> الدفع عند الاستلام (نقداً للمندوب)
+                                </span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-full mt-3" id="submit-order">
+                            تأكيد الطلب <i class="fa-solid fa-check"></i>
+                        </button>
                     </form>
                 </div>
 
-                <aside class="checkout-sidebar">
-                    <div class="cart-summary-box sticky-box">
+                <aside class="checkout-summary">
+                    <div class="cart-summary-box">
                         <h3>ملخص الطلب</h3>
-                        <div id="checkout-items-preview"></div>
-                        <div class="summary-details mt-3">
-                            <div class="summary-row"><span>المجموع الفرعي</span><span id="checkout-subtotal">0 ج.م</span></div>
-                            <div class="summary-row"><span>الشحن</span><span id="checkout-shipping">يحدد لاحقاً</span></div>
+                        <div id="checkout-items-preview" style="margin-bottom: 20px;"></div>
+                        <div class="summary-details">
+                            <div class="summary-row">
+                                <span>المجموع الفرعي</span>
+                                <span id="checkout-subtotal">0 ج.م</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>الشحن</span>
+                                <span id="checkout-shipping">يحدد لاحقاً</span>
+                            </div>
                             <hr class="summary-divider">
-                            <div class="summary-row total-row"><span>الإجمالي</span><span id="checkout-total">0 ج.م</span></div>
+                            <div class="summary-row total-row">
+                                <span>الإجمالي</span>
+                                <span id="checkout-total">0 ج.م</span>
+                            </div>
                         </div>
                     </div>
                 </aside>
             </div>
         </section>
     </main>
+
+    <footer class="footer">
+        <div class="container footer-bottom">
+            <p class="copyright">© 2026 TIFO STORE. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
-
     <script defer src="js/main.js"></script>
     <script defer src="js/checkout.js"></script>
 </body>

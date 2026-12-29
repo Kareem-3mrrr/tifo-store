@@ -91,7 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.disabled = true;
             submitBtn.style.opacity = '0.8';
 
-            // 1. حفظ الطلب في Supabase
             const orderPayload = {
                 customer_name: name,
                 phone: phone,
@@ -105,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const dbResult = await saveOrderToDB(orderPayload);
 
-            // 2. إرسال إشعار على Formspree (نسخة احتياطية)
             const FORMSPREE_URL = "https://formspree.io/f/myeyvrkz";
             const emailData = {
                 "رقم الطلب": orderNum,

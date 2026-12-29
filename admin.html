@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>لوحة التحكم | TIFO STORE</title>
+    <link rel="icon" type="image/jpeg" href="logo.png.jpeg">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
@@ -29,13 +30,18 @@
         .stat-box { background: #fff; border: 1px solid var(--border); padding: 20px; border-radius: var(--radius); }
         .stat-box h4 { color: var(--text-muted); font-size: 14px; margin-bottom: 8px; }
         .stat-box strong { font-size: 26px; color: var(--text); }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-img { height: 40px; width: auto; object-fit: contain; }
     </style>
 </head>
 <body class="bg-light">
 
     <header class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo">TIFO<span>STORE</span> <small style="font-size: 13px; color: var(--text-muted);">Admin</small></a>
+            <a href="index.html" class="logo">
+                <img src="logo.png.jpeg" alt="TIFO STORE" class="logo-img">
+                TIFO<span>STORE</span> <small style="font-size: 13px; color: var(--text-muted);">Admin</small>
+            </a>
             <div style="display: flex; gap: 12px; align-items: center;">
                 <a href="shop.html" class="btn btn-ghost" style="padding: 8px 16px; font-size: 13px;">عرض المتجر</a>
                 <button id="logout-btn" class="btn btn-primary hidden" style="padding: 8px 16px; font-size: 13px;">تسجيل الخروج</button>
@@ -174,7 +180,6 @@
         const dashboardSection = document.getElementById('dashboard-section');
         const logoutBtn = document.getElementById('logout-btn');
 
-        // التحقق من حالة تسجيل الدخول
         async function checkAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (session) {
@@ -190,7 +195,6 @@
             }
         }
 
-        // تسجيل الدخول
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('admin-email').value.trim();
@@ -214,13 +218,11 @@
             }
         });
 
-        // تسجيل الخروج
         logoutBtn.addEventListener('click', async () => {
             await supabaseClient.auth.signOut();
             checkAuth();
         });
 
-        // التبديل بين التبويبات
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -232,7 +234,6 @@
             });
         });
 
-        // جلب الطلبات
         async function loadOrders() {
             const tbody = document.getElementById('orders-tbody');
             const { data, error } = await supabaseClient
@@ -278,13 +279,11 @@
             }).join('');
         }
 
-        // تحديث حالة الطلب
         async function updateOrderStatus(id, status) {
             const { error } = await supabaseClient.from('orders').update({ status }).eq('id', id);
             if (error) alert('تعذر تحديث الحالة');
         }
 
-        // جلب المنتجات
         async function loadProducts() {
             const tbody = document.getElementById('products-tbody');
             const { data, error } = await supabaseClient
@@ -326,7 +325,6 @@
             `).join('');
         }
 
-        // إضافة منتج جديد
         document.getElementById('add-product-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('add-product-btn');
@@ -353,13 +351,11 @@
             }
         });
 
-        // تفعيل أو إخفاء المنتج
         async function toggleStock(id, newStatus) {
             await supabaseClient.from('products').update({ in_stock: newStatus }).eq('id', id);
             loadProducts();
         }
 
-        // تعديل السعر
         async function editPrice(id, currentPrice) {
             const newPrice = prompt('أدخل السعر الجديد (ج.م):', currentPrice);
             if (!newPrice || isNaN(newPrice)) return;
@@ -367,7 +363,6 @@
             loadProducts();
         }
 
-        // حذف منتج
         async function deleteProduct(id) {
             if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
             await supabaseClient.from('products').delete().eq('id', id);

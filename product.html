@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تفاصيل المنتج | TIFO STORE</title>
+    <link rel="icon" type="image/jpeg" href="logo.png.jpeg">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
@@ -11,7 +12,10 @@
 <body>
     <header class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo">TIFO<span>STORE</span></a>
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 10px;">
+                <img src="logo.png.jpeg" alt="TIFO STORE" class="logo-img" style="height: 40px; width: auto; object-fit: contain;">
+                TIFO<span>STORE</span>
+            </a>
             <nav class="nav-links">
                 <a href="index.html">الرئيسية</a>
                 <a href="shop.html" class="active">المتجر</a>
@@ -36,16 +40,15 @@
                 <p class="product-desc" id="product-desc">وصف المنتج</p>
                 
                 <div class="option-group">
-    <!-- أضفنا id="size-label" لكي نغير النص برمجياً -->
-    <label id="size-label" style="display: block; font-size: 15px; margin-bottom: 12px;">المقاس المحدد: <strong style="color: var(--accent-dark);">M</strong></label>
-    <div class="size-options">
-        <button class="size-btn" data-size="S">S</button>
-        <button class="size-btn active" data-size="M">M</button>
-        <button class="size-btn" data-size="L">L</button>
-        <button class="size-btn" data-size="XL">XL</button>
-        <button class="size-btn" data-size="2XL">2XL</button>
-    </div>
-</div>
+                    <label id="size-label" style="display: block; font-size: 15px; margin-bottom: 12px;">المقاس المحدد: <strong style="color: var(--accent-dark);">M</strong></label>
+                    <div class="size-options">
+                        <button class="size-btn" data-size="S">S</button>
+                        <button class="size-btn active" data-size="M">M</button>
+                        <button class="size-btn" data-size="L">L</button>
+                        <button class="size-btn" data-size="XL">XL</button>
+                        <button class="size-btn" data-size="2XL">2XL</button>
+                    </div>
+                </div>
                 
                 <div class="option-group" style="display: flex; gap: 20px; align-items: center; margin-top: 30px;">
                     <div class="qty-control">
@@ -65,83 +68,85 @@
             </div>
         </section>
     </main>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase.js"></script>
-
     <script defer src="js/main.js"></script>
-   <script>
-    document.addEventListener('DOMContentLoaded', async () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const productId = parseInt(urlParams.get('id'));
-        if (!productId) {
-            window.location.href = 'shop.html';
-            return;
-        }
-
-        const product = await fetchProductById(productId);
-        if (!product) {
-            window.location.href = 'shop.html';
-            return;
-        }
-
-        document.getElementById('product-name').textContent = product.name;
-        document.getElementById('product-price').textContent = new Intl.NumberFormat('ar-EG').format(product.price) + ' ج.م';
-        document.getElementById('product-desc').textContent = 'خامة رياضية عالية الجودة من TIFO STORE.';
-
-        const categories = { 'jerseys': 'تيشيرتات أندية', 'shoes': 'أحذية رياضية', 'training': 'ملابس تمرين' };
-        document.getElementById('breadcrumb-category').textContent = categories[product.category] || product.category;
-
-        document.getElementById('product-media-wrapper').innerHTML = `<img src="${product.image_url}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow);">`;
-
-        let selectedSize = 'M';
-        let qty = 1;
-
-        const sizeBtns = document.querySelectorAll('.size-btn');
-        const sizeLabel = document.getElementById('size-label');
-
-        sizeBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                sizeBtns.forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                selectedSize = e.target.dataset.size;
-                sizeLabel.innerHTML = `المقاس المحدد: <strong style="color: var(--accent-dark); font-size: 18px;">${selectedSize}</strong>`;
-            });
-        });
-
-        const qtySpan = document.getElementById('product-qty');
-        document.getElementById('qty-plus').addEventListener('click', () => { qty++; qtySpan.textContent = qty; });
-        document.getElementById('qty-minus').addEventListener('click', () => { if (qty > 1) { qty--; qtySpan.textContent = qty; } });
-
-        const addToCartBtn = document.getElementById('add-to-cart');
-        addToCartBtn.addEventListener('click', () => {
-            const cart = JSON.parse(localStorage.getItem('tifostore_cart') || '[]');
-            const existingItemIndex = cart.findIndex(item => item.id === product.id && item.size === selectedSize);
-
-            if (existingItemIndex > -1) {
-                cart[existingItemIndex].qty += qty;
-            } else {
-                cart.push({
-                    id: product.id,
-                    name: product.name,
-                    price: product.price,
-                    image: product.image_url,
-                    size: selectedSize,
-                    qty: qty
-                });
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = parseInt(urlParams.get('id'));
+            if (!productId) {
+                window.location.href = 'shop.html';
+                return;
             }
 
-            localStorage.setItem('tifostore_cart', JSON.stringify(cart));
-            if (typeof updateCartCount === 'function') updateCartCount();
+            const product = await fetchProductById(productId);
+            if (!product) {
+                window.location.href = 'shop.html';
+                return;
+            }
 
-            const originalText = addToCartBtn.innerHTML;
-            addToCartBtn.innerHTML = 'تمت الإضافة بنجاح <i class="fa-solid fa-check"></i>';
-            addToCartBtn.style.background = 'var(--success)';
-            addToCartBtn.style.borderColor = 'var(--success)';
-            setTimeout(() => {
-                addToCartBtn.innerHTML = originalText;
-                addToCartBtn.style.background = '';
-                addToCartBtn.style.borderColor = '';
-            }, 2000);
+            document.getElementById('product-name').textContent = product.name;
+            document.getElementById('product-price').textContent = new Intl.NumberFormat('ar-EG').format(product.price) + ' ج.م';
+            document.getElementById('product-desc').textContent = 'خامة رياضية عالية الجودة من TIFO STORE.';
+
+            const categories = { 'jerseys': 'تيشيرتات أندية', 'shoes': 'أحذية رياضية', 'training': 'ملابس تمرين' };
+            document.getElementById('breadcrumb-category').textContent = categories[product.category] || product.category;
+
+            document.getElementById('product-media-wrapper').innerHTML = `<img src="${product.image_url}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow);">`;
+
+            let selectedSize = 'M';
+            let qty = 1;
+
+            const sizeBtns = document.querySelectorAll('.size-btn');
+            const sizeLabel = document.getElementById('size-label');
+
+            sizeBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    sizeBtns.forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    selectedSize = e.target.dataset.size;
+                    sizeLabel.innerHTML = `المقاس المحدد: <strong style="color: var(--accent-dark); font-size: 18px;">${selectedSize}</strong>`;
+                });
+            });
+
+            const qtySpan = document.getElementById('product-qty');
+            document.getElementById('qty-plus').addEventListener('click', () => { qty++; qtySpan.textContent = qty; });
+            document.getElementById('qty-minus').addEventListener('click', () => { if (qty > 1) { qty--; qtySpan.textContent = qty; } });
+
+            const addToCartBtn = document.getElementById('add-to-cart');
+            addToCartBtn.addEventListener('click', () => {
+                const cart = JSON.parse(localStorage.getItem('tifostore_cart') || '[]');
+                const existingItemIndex = cart.findIndex(item => item.id === product.id && item.size === selectedSize);
+
+                if (existingItemIndex > -1) {
+                    cart[existingItemIndex].qty += qty;
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        image: product.image_url,
+                        size: selectedSize,
+                        qty: qty
+                    });
+                }
+
+                localStorage.setItem('tifostore_cart', JSON.stringify(cart));
+                if (typeof updateCartCount === 'function') updateCartCount();
+
+                const originalText = addToCartBtn.innerHTML;
+                addToCartBtn.innerHTML = 'تمت الإضافة بنجاح <i class="fa-solid fa-check"></i>';
+                addToCartBtn.style.background = 'var(--success)';
+                addToCartBtn.style.borderColor = 'var(--success)';
+                setTimeout(() => {
+                    addToCartBtn.innerHTML = originalText;
+                    addToCartBtn.style.background = '';
+                    addToCartBtn.style.borderColor = '';
+                }, 2000);
+            });
         });
-    });
-</script>
+    </script>
+</body>
+</html>
